@@ -19,6 +19,7 @@ export type MovieCatalog = {
   copiesOf: Map<number, Movie[]>;
   genreRows: MovieRow[];
   categoryRows: MovieRow[];
+  genres : Genres;
 };
 
 //isMatch : a football match is never grouped, tow matches can share a name
@@ -81,7 +82,8 @@ function buildCatalog(movies : Movie[] , categories : Category[] , genres : Genr
         byId: new Map(movies.map((m)=> [m.stream_id, m])),
         copiesOf,
         genreRows : genreRows(unique ,genres),
-        categoryRows :categoryRows(unique , categories)
+        categoryRows :categoryRows(unique , categories),
+        genres : genres
     };
 
 }

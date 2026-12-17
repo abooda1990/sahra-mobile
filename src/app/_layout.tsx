@@ -32,6 +32,12 @@ export default function RootLayout() {
       >
         <Stack.Protected guard={account !== null}>
           <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen 
+          name="movie/[id]"
+          options={{title: "" , headerTransparent: true, headerBackButtonDisplayMode:"minimal" }}
+          >
+
+          </Stack.Screen>
         </Stack.Protected>
         <Stack.Protected guard={account === null}>
           <Stack.Screen name="login" options={{ headerShown: false }} />

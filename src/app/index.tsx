@@ -13,6 +13,7 @@ import { loadMovies, MovieCatalog } from "@/lib/movies";
 import Row from "@/components/Row";
 import Poster from "@/components/Poster";
 import { posterUrl } from "@/lib/api";
+import { router, Router } from "expo-router";
 
 type Grouping = "genre" | "category";
 
@@ -97,7 +98,12 @@ export default function Home() {
               items={row.movies.slice(0, 20)}
               keyOf={(m) => String(m.stream_id)}
               render={(m) => (
-                <Poster name={m.name} sources={[m.stream_icon, posterUrl(account, m.stream_id)]} />
+                <Poster name={m.name}
+                 sources={[m.stream_icon, posterUrl(account, m.stream_id)]}
+                 onPress={()=>
+                  router.push({pathname: "/movie/[id]" , params:{id : String(m.stream_id)}})
+                 }
+                 />
               )}
             />
           )}
