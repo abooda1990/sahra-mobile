@@ -4,8 +4,7 @@ import { genreName } from "@/lib/genres";
 import { loadMovies, MovieCatalog } from "@/lib/movies";
 import { finished, loadProgress, Progress } from "@/lib/progress";
 import { cleanTitle , language  } from "@/lib/title";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
-import { Background } from "expo-router/build/react-navigation/index.js";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -36,6 +35,7 @@ export default function MovieDetails() {
 
   useEffect(() => {
     let ignore = false;
+    setInfo(null);
     getMovieInfo(account, id)
       .then((r) => {
         if (!ignore) setInfo(r.info);
@@ -62,7 +62,7 @@ export default function MovieDetails() {
 
   const copies = catalog.copiesOf.get(Number(id)) ?? [movie];
   const { title, year } = cleanTitle(movie.name);
-  const genres = catalog.genres[id]
+   const genres = (catalog.genres[id] ?? [])
     .filter((g) => g > 0)
     .map((g) => genreName(g));
   const rating = Number(info?.rating);
@@ -76,6 +76,18 @@ export default function MovieDetails() {
     .join("  ·  ");
   const resume = saved !== undefined && !finished(saved);
 
+    function play() {
+    router.push({
+      pathname: "/play",
+      params: {
+        id,
+        ext: movie!.container_extension,
+        duration: String(info?.duration_secs ?? 0),
+      },
+    });
+  }
+
+
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Image
@@ -87,10 +99,11 @@ export default function MovieDetails() {
       <View style={styles.body}>
         <Text style={styles.title}>{title}</Text>
         {meta !== "" && <Text style={styles.meta}>{meta}</Text>}
-        <Pressable style={styles.play} >
+        <Pressable style={styles.play}  onPress={play}>
           <Text style={styles.playText}>
             {resume ? "▶  Resume" : "▶  Play"}
           </Text>
+
         </Pressable>
          {resume && (
           <View style={styles.bar}>
@@ -114,6 +127,7 @@ export default function MovieDetails() {
             {copies.map((c)=>(
                 <Pressable 
                 key ={c.stream_id}
+                onPress={() => router.setParams({ id: String(c.stream_id) })}
                  style={[styles.copy, c.stream_id === movie.stream_id && styles.copyOn]}
                 >
                     <Text style={[styles.copyText, c.stream_id === movie.stream_id && styles.copyTextOn]}>
