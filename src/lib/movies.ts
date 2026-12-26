@@ -77,7 +77,7 @@ function buildCatalog(movies : Movie[] , categories : Category[] , genres : Genr
     for(const group of copies){
         for(const m of group) copiesOf.set(m.stream_id , group)
     }
-    const unique = copies.map((group)=>group[0])
+      const unique = copies.flatMap((group) => group.slice(0, 1));
     return{
         byId: new Map(movies.map((m)=> [m.stream_id, m])),
         copiesOf,

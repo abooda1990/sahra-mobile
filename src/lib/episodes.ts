@@ -7,13 +7,16 @@ import { episodeKey , finished , loadProgress } from "./progress";
 function lastWatched(list: Episode[]): Episode | undefined {
   const progress = loadProgress();
   let last: Episode | undefined;
+  let lastAt = 0;
   for (const e of list) {
     const p = progress[episodeKey(e.id)];
-    if (p && (!last || p.at > progress[episodeKey(last.id)].at)) last = e;
+    if (p && p.at > lastAt) {
+      last = e;
+      lastAt = p.at;
+    }
   }
   return last;
 }
-
 // playableOf is every episode of every season in order, without the ones a browser can't play,
 // so the next one after the last of a season is the first of the next season
 export function playableOf(episodes: Record<string, Episode[]>): Episode[] {
@@ -28,7 +31,7 @@ export function upNext(playable: Episode[]): Episode | undefined {
   const last = lastWatched(playable);
   if (!last) return undefined;
   const p = loadProgress()[episodeKey(last.id)];
-  return finished(p) ? playable[playable.indexOf(last) + 1] : last;
+  return p && finished(p) ? playable[playable.indexOf(last) + 1] : last;
 }
 
 
